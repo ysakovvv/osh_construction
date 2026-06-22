@@ -1,0 +1,493 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Заказ берүү - Ош Онлайн{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* ========== АНИМАЦИЯ ========== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeZoom {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+
+    /* ========== ОРДЕР КОНТЕЙНЕРИ ========== */
+    .order-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    /* ========== БАШКЫ БӨЛҮМ ========== */
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeZoom 0.6s ease;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+    }
+
+    /* ========== КЫЗМАТ СУММАРИ ========== */
+    .service-summary {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    .summary-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 20px;
+        object-fit: cover;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .summary-info {
+        flex: 1;
+    }
+
+    .summary-info h2 {
+        font-size: 1.5rem;
+        color: #1a1a2e;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .summary-price {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .summary-price small {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #999;
+        -webkit-text-fill-color: #999;
+    }
+
+    .service-category {
+        display: inline-block;
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        padding: 0.3rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    /* ========== ФОРМА ========== */
+    .order-form {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        animation: fadeInUp 0.7s ease;
+    }
+
+    .form-title {
+        font-size: 1.5rem;
+        color: #1a1a2e;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .form-title i {
+        color: #667eea;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.9rem;
+    }
+
+    .form-group label i {
+        margin-right: 8px;
+        color: #667eea;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 16px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background: #f8f9fa;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .help-text {
+        font-size: 0.75rem;
+        color: #999;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    /* ========== КАТАЛАР ========== */
+    .errorlist {
+        list-style: none;
+        color: #ff4757;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+        padding-left: 0;
+    }
+
+    .errorlist li {
+        margin-bottom: 0.2rem;
+    }
+
+    /* ========== КНОПКА ========== */
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    /* ========== ПРОГРЕСС БАР ========== */
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: rgba(255,255,255,0.2);
+        z-index: 0;
+    }
+
+    .step {
+        text-align: center;
+        z-index: 1;
+        flex: 1;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+        font-weight: 700;
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .step.active .step-number {
+        background: white;
+        color: #667eea;
+        border-color: white;
+        box-shadow: 0 0 20px rgba(255,255,255,0.5);
+    }
+
+    .step-label {
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .step.active .step-label {
+        color: white;
+        font-weight: 600;
+    }
+
+    /* ========== АДАПТАЦИЯ ========== */
+    @media (max-width: 768px) {
+        .service-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .order-form {
+            padding: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .summary-image {
+            width: 100px;
+            height: 100px;
+        }
+
+        .progress-steps {
+            display: none;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .order-form {
+            padding: 1rem;
+        }
+
+        .btn-submit {
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 0.8rem;
+        }
+    }
+</style>
+
+<div class="order-container">
+    <!-- ПРОГРЕСС СТЕПТЕРИ -->
+    <div class="progress-steps">
+        <div class="step active">
+            <div class="step-number">1</div>
+            <div class="step-label">Кызмат тандоо</div>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-label">Маалымат толтуруу</div>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-label">Тастыктоо</div>
+        </div>
+    </div>
+
+    <!-- БАШКЫ БӨЛҮМ -->
+    <div class="page-header">
+        <h1><i class="fas fa-clipboard-list"></i> Заказ берүү</h1>
+        <p>Кызматты тандоо жана маалыматтарыңызды толтуруңуз</p>
+    </div>
+
+    <!-- КЫЗМАТ СУММАРИ -->
+    <div class="service-summary">
+        {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.name }}" class="summary-image">
+        {% else %}
+            <img src="https://images.pexels.com/photos/164558/pexels-photo-164558.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop" alt="Service" class="summary-image">
+        {% endif %}
+        <div class="summary-info">
+            <h2>{{ service.name }}</h2>
+            <div class="summary-price">{{ service.price }} <small>сом</small></div>
+            <span class="service-category"><i class="fas fa-tag"></i> {{ service.category|default:"Кызмат" }}</span>
+        </div>
+    </div>
+
+    <!-- ФОРМА -->
+    <div class="order-form">
+        <div class="form-title">
+            <i class="fas fa-pen-alt"></i>
+            Маалыматтарыңызды толтуруңуз
+        </div>
+
+        <form method="post" id="orderForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li><i class="fas fa-exclamation-circle"></i> {{ error }}</li>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.address.id_for_label }}"><i class="fas fa-location-dot"></i> Дарек</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}
+                        {{ form.address.errors }}
+                    {% else %}
+                        <span class="help-text">Толук дарегиңизди жазыңыз (көчөсү, үйү)</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}"><i class="fas fa-phone"></i> Телефон</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        {{ form.phone.errors }}
+                    {% else %}
+                        <span class="help-text">Мисалы: 0777 123 456</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.date.id_for_label }}"><i class="fas fa-calendar-alt"></i> Керектүү убакыт</label>
+                {{ form.date }}
+                {% if form.date.errors %}
+                    {{ form.date.errors }}
+                {% else %}
+                    <span class="help-text"><i class="fas fa-info-circle"></i> Кызмат көрсөтүлүүчү күндү жана убакытты тандаңыз</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.comment.id_for_label }}"><i class="fas fa-comment"></i> Кошумча комментарий</label>
+                {{ form.comment }}
+                {% if form.comment.errors %}
+                    {{ form.comment.errors }}
+                {% else %}
+                    <span class="help-text">Кошумча каалоолоруңузду же маалыматтарыңызды жазыңыз</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check-circle"></i> Заказды тастыктоо
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Телефон номерин автоматтык форматтоо
+    const phoneInput = document.querySelector('#{{ form.phone.id_for_label }}');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                if (value.length <= 3) {
+                    e.target.value = value;
+                } else if (value.length <= 6) {
+                    e.target.value = value.slice(0, 3) + ' ' + value.slice(3);
+                } else {
+                    e.target.value = value.slice(0, 3) + ' ' + value.slice(3, 6) + ' ' + value.slice(6, 10);
+                }
+            }
+        });
+    }
+
+    // Убакытты текшерүү - келечектеги убакыт гана
+    const dateInput = document.querySelector('#{{ form.date.id_for_label }}');
+    if (dateInput) {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const minDateTime = now.toISOString().slice(0, 16);
+        dateInput.min = minDateTime;
+    }
+
+    // Форма жөнөтүлгөндө жүктөө индикатору
+    const orderForm = document.getElementById('orderForm');
+    const submitBtn = orderForm?.querySelector('.btn-submit');
+
+    if (orderForm && submitBtn) {
+        orderForm.addEventListener('submit', function() {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Күтө туруңуз...';
+            submitBtn.disabled = true;
+        });
+    }
+</script>
+{% endblock %}

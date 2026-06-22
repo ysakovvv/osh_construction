@@ -1,0 +1,551 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Менин заказдарым - Ош Онлайн{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* ========== АНИМАЦИЯ ========== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeZoom {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ========== КОНТЕЙНЕР ========== */
+    .orders-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    /* ========== БАШКЫ БӨЛҮМ ========== */
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeZoom 0.6s ease;
+    }
+
+    .page-header h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+    }
+
+    /* ========== СТАТИСТИКА КАРТОЧКАЛАРЫ ========== */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 1rem;
+        text-align: center;
+        transition: all 0.3s;
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255,255,255,0.15);
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: white;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.7);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* ========== ФИЛЬТР КНОПКАЛАРЫ ========== */
+    .filters {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    .filter-btn {
+        background: rgba(255,255,255,0.12);
+        backdrop-filter: blur(8px);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 0.6rem 1.3rem;
+        border-radius: 40px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+
+    .filter-btn:hover {
+        background: white;
+        color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .filter-btn.active {
+        background: white;
+        color: #667eea;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* ========== ЗАКАЗДАР ТИЗМЕСИ ========== */
+    .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* ========== ЗАКАЗ КАРТОЧКАСЫ ========== */
+    .order-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        animation: slideInRight 0.5s ease;
+    }
+
+    .order-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 45px rgba(0,0,0,0.15);
+    }
+
+    /* СТАТУС БЕЙДЖИ */
+    .status-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 0.5rem 2rem;
+        color: white;
+        font-weight: 700;
+        font-size: 0.75rem;
+        border-bottom-left-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-new {
+        background: linear-gradient(135deg, #ffd32a, #ffa502);
+        color: #333;
+    }
+
+    .status-in_progress {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .status-completed {
+        background: linear-gradient(135deg, #00d25b, #00a34a);
+    }
+
+    .status-cancelled {
+        background: linear-gradient(135deg, #ff4757, #d63031);
+    }
+
+    /* КАРТОЧКА БАШЫ */
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-right: 100px;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .order-service {
+        font-size: 1.3rem;
+        color: #1a1a2e;
+        font-weight: 700;
+    }
+
+    .order-service i {
+        color: #667eea;
+        margin-right: 8px;
+    }
+
+    .order-date {
+        color: #999;
+        font-size: 0.8rem;
+    }
+
+    /* ДЕТАЛДАР */
+    .order-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: #555;
+        font-size: 0.9rem;
+    }
+
+    .detail-icon {
+        width: 32px;
+        height: 32px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    /* КОММЕНТАРИЙ */
+    .comment-section {
+        margin-top: 0.8rem;
+        padding: 0.8rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .comment-icon {
+        color: #667eea;
+    }
+
+    .comment-text {
+        color: #666;
+        font-size: 0.85rem;
+        flex: 1;
+    }
+
+    /* КАРТОЧКА АЯГЫ */
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 2px solid #f0f0f0;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .order-price {
+        font-size: 1.6rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .order-price small {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #999;
+        -webkit-text-fill-color: #999;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        padding: 0.5rem 1.3rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-view:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* ЗАКАЗ ЖОК */
+    .empty-orders {
+        background: rgba(255,255,255,0.95);
+        border-radius: 30px;
+        padding: 3rem;
+        text-align: center;
+        grid-column: 1/-1;
+    }
+
+    .empty-orders-icon {
+        font-size: 4rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+
+    .empty-orders h3 {
+        font-size: 1.5rem;
+        color: #1a1a2e;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-orders p {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-explore {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        padding: 0.8rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-explore:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* ========== АДАПТАЦИЯ ========== */
+    @media (max-width: 768px) {
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+            padding-right: 0;
+        }
+
+        .status-badge {
+            position: static;
+            display: inline-block;
+            margin-bottom: 1rem;
+            border-radius: 20px;
+        }
+
+        .order-details {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .filters {
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 1rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .order-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-view {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="orders-container">
+    <!-- БАШКЫ БӨЛҮМ -->
+    <div class="page-header">
+        <h1><i class="fas fa-shopping-cart"></i> Менин заказдарым</h1>
+        <p>Сиздин заказдарыңыздын тизмеси</p>
+    </div>
+
+    <!-- СТАТИСТИКА -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-number">{{ orders.count }}</div>
+            <div class="stat-label">Бардыгы</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ orders|length }}</div>
+            <div class="stat-label">Активдүү</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Аткарылган</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Жокко чыгарылган</div>
+        </div>
+    </div>
+
+    <!-- ФИЛЬТР -->
+    <div class="filters">
+        <button class="filter-btn active" data-filter="all"><i class="fas fa-list"></i> Баары</button>
+        <button class="filter-btn" data-filter="new"><i class="fas fa-clock"></i> Жаңы</button>
+        <button class="filter-btn" data-filter="in_progress"><i class="fas fa-spinner"></i> Аткарылып жатат</button>
+        <button class="filter-btn" data-filter="completed"><i class="fas fa-check-circle"></i> Аткарылды</button>
+        <button class="filter-btn" data-filter="cancelled"><i class="fas fa-times-circle"></i> Жокко чыгарылды</button>
+    </div>
+
+    <!-- ЗАКАЗДАР ТИЗМЕСИ -->
+    <div class="orders-list" id="ordersList">
+        {% for order in orders %}
+        <div class="order-card" data-status="{{ order.status }}">
+            <div class="status-badge status-{{ order.status }}">
+                {% if order.status == 'new' %}
+                    <i class="fas fa-clock"></i> Жаңы
+                {% elif order.status == 'in_progress' %}
+                    <i class="fas fa-spinner"></i> Аткарылып жатат
+                {% elif order.status == 'completed' %}
+                    <i class="fas fa-check-circle"></i> Аткарылды
+                {% else %}
+                    <i class="fas fa-times-circle"></i> Жокко чыгарылды
+                {% endif %}
+            </div>
+
+            <div class="order-header">
+                <h3 class="order-service">
+                    <i class="fas fa-tools"></i> {{ order.service.name }}
+                </h3>
+                <span class="order-date">
+                    <i class="far fa-calendar-alt"></i> {{ order.created_at|date:"d.m.Y H:i" }}
+                </span>
+            </div>
+
+            <div class="order-details">
+                <div class="detail-item">
+                    <div class="detail-icon">📍</div>
+                    <span>{{ order.address }}</span>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">📞</div>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">📅</div>
+                    <span>{{ order.date|date:"d.m.Y H:i" }}</span>
+                </div>
+            </div>
+
+            {% if order.comment %}
+            <div class="comment-section">
+                <div class="comment-icon"><i class="fas fa-comment-dots"></i></div>
+                <div class="comment-text">{{ order.comment|truncatechars:60 }}</div>
+            </div>
+            {% endif %}
+
+            <div class="order-footer">
+                <div class="order-price">{{ order.service.price }} <small>сом</small></div>
+                <a href="{% url 'construction:order_detail' order.id %}" class="btn-view">
+                    <i class="fas fa-eye"></i> Толук маалымат
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-orders">
+            <div class="empty-orders-icon"><i class="fas fa-box-open"></i></div>
+            <h3>Заказдарыңыз жок</h3>
+            <p>Али сиз заказ берген жоксуз</p>
+            <a href="{% url 'construction:service_list' %}" class="btn-explore">
+                <i class="fas fa-search"></i> Кызматтарды көрүү
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Фильтрлөө системасы
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Активдүү классы өзгөртүү
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+            const cards = document.querySelectorAll('.order-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                if (filter === 'all' || card.dataset.status === filter) {
+                    card.style.display = 'block';
+                    card.style.animation = 'slideInRight 0.5s ease';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Фильтр натыйжасын көрсөтүү (иштейт, бирок жөнөкөй)
+            const statsRow = document.querySelector('.stats-row');
+            if (visibleCount === 0 && cards.length > 0) {
+                // Эч нерсе көрсөтпөйбүз
+            }
+        });
+    });
+</script>
+{% endblock %}

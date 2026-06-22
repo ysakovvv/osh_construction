@@ -1,0 +1,305 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Бардык кызматтар - Ош Онлайн{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+
+    .services-container { max-width: 1200px; margin: 0 auto; }
+    .page-header { text-align: center; margin-bottom: 2rem; }
+    .page-header h1 { font-size: 2.2rem; font-weight: 700; color: white; }
+    .page-header p { color: rgba(255,255,255,0.7); }
+
+    .search-filter-section {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .search-box {
+        display: flex;
+        background: white;
+        border-radius: 60px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .search-box input { flex: 1; border: none; padding: 1rem 1.5rem; outline: none; }
+    .search-box button { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 1rem 2rem; cursor: pointer; }
+
+    .categories-section { margin-bottom: 1.5rem; }
+    .categories-title { text-align: center; margin-bottom: 1rem; color: rgba(255,255,255,0.7); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; }
+    .categories-grid { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+    .category-btn {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 0.5rem 1.3rem;
+        border-radius: 40px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    .category-btn:hover, .category-btn.active { background: white; color: #667eea; transform: translateY(-2px); }
+
+    .sort-panel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+    .results-count { background: rgba(255,255,255,0.1); padding: 0.5rem 1.2rem; border-radius: 40px; color: rgba(255,255,255,0.8); }
+    .sort-select { background: white; border: none; padding: 0.6rem 1.4rem; border-radius: 40px; cursor: pointer; }
+
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+    .service-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        transition: all 0.4s;
+        position: relative;
+        animation: fadeInUp 0.4s ease;
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .service-card:hover { transform: translateY(-10px); box-shadow: 0 25px 50px rgba(0,0,0,0.2); }
+    .image-wrapper { width: 100%; height: 230px; overflow: hidden; background: linear-gradient(135deg, #667eea, #764ba2); }
+    .service-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .service-card:hover .service-image { transform: scale(1.08); }
+    .card-badge { position: absolute; top: 15px; right: 15px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; padding: 0.35rem 1rem; border-radius: 30px; font-size: 0.7rem; font-weight: 700; }
+    .service-info { padding: 1.4rem; }
+    .service-info h3 { font-size: 1.3rem; color: #1a1a2e; margin-bottom: 0.5rem; }
+    .service-info p { color: #666; font-size: 0.85rem; line-height: 1.5; margin-bottom: 1rem; }
+    .price-section { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+    .price { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .price small { font-size: 0.8rem; color: #999; -webkit-text-fill-color: #999; }
+    .btn-detail { background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; padding: 0.5rem 1.3rem; border-radius: 40px; font-weight: 600; font-size: 0.85rem; display: inline-block; }
+    .btn-detail:hover { transform: scale(1.05); }
+
+    .no-results { background: rgba(255,255,255,0.95); border-radius: 30px; padding: 3rem; text-align: center; grid-column: 1/-1; }
+    .no-results h3 { font-size: 1.6rem; color: #1a1a2e; }
+    .btn-clear { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 0.7rem 2rem; border-radius: 40px; display: inline-block; font-weight: 600; cursor: pointer; border: none; }
+
+    .stats-section { margin-top: 2rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .stat-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); border-radius: 20px; padding: 1.2rem; text-align: center; transition: all 0.3s; }
+    .stat-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.12); }
+    .stat-number { font-size: 1.8rem; font-weight: 800; color: white; }
+    .stat-label { color: rgba(255,255,255,0.65); font-size: 0.8rem; }
+
+    @media (max-width: 768px) {
+        .service-grid { grid-template-columns: 1fr; }
+        .stats-section { grid-template-columns: repeat(2, 1fr); }
+        .categories-grid { gap: 0.5rem; }
+        .category-btn { padding: 0.4rem 1rem; font-size: 0.75rem; }
+        .sort-panel { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) { .stats-section { grid-template-columns: 1fr; } }
+</style>
+
+<div class="services-container">
+    <div class="page-header">
+        <h1>Бардык кызматтар</h1>
+        <p>Ош шаарынын мыкты усталары</p>
+    </div>
+
+    <div class="search-filter-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Кызмат издеңиз...">
+            <button id="searchBtn">Издөө</button>
+        </div>
+
+        <div class="categories-section">
+            <div class="categories-title">Категориялар</div>
+            <div class="categories-grid" id="categoriesGrid">
+                <button class="category-btn active" data-category="all">Баары</button>
+                <button class="category-btn" data-category="construction">Курулуш</button>
+                <button class="category-btn" data-category="repair">Ремонт</button>
+                <button class="category-btn" data-category="cleaning">Тазалоо</button>
+                <button class="category-btn" data-category="electric">Электрик</button>
+                <button class="category-btn" data-category="plumbing">Сантехник</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sort-panel">
+        <div class="results-count" id="resultsCount">
+            Бардыгы {{ services|length }} кызмат
+        </div>
+        <select id="sortSelect" class="sort-select">
+            <option value="default">Сорттоо</option>
+            <option value="price_asc">Баасы: Арзандан кымбатка</option>
+            <option value="price_desc">Баасы: Кымбаттан арзанга</option>
+        </select>
+    </div>
+
+    <div class="service-grid" id="serviceGrid">
+        {% for service in services %}
+        <div class="service-card"
+             data-name="{{ service.name|lower }}"
+             data-price="{{ service.price }}"
+             data-category="{% if service.category %}{{ service.category }}{% else %}general{% endif %}">
+            <div class="image-wrapper">
+                <div class="card-badge">Популярдуу</div>
+                {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}" class="service-image">
+                {% else %}
+                    <img src="https://images.pexels.com/photos/164558/pexels-photo-164558.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" alt="Service" class="service-image">
+                {% endif %}
+            </div>
+            <div class="service-info">
+                <h3>{{ service.name }}</h3>
+                <p>{{ service.description|truncatechars:80 }}</p>
+                <div class="price-section">
+                    <div class="price">{{ service.price }} <small>сом</small></div>
+                    <a href="{% url 'construction:service_detail' service.id %}" class="btn-detail">Толук маалымат</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-results">
+            <h3>Кызмат табылган жок</h3>
+            <p>Азырынча кызматтар жок</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-section">
+        <div class="stat-card">
+            <div class="stat-number">{{ services|length }}+</div>
+            <div class="stat-label">Кызматтар</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">50+</div>
+            <div class="stat-label">Бактылуу кардар</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Сапат кепилдиги</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Колдоо кызматы</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM элементтер
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const serviceGrid = document.getElementById('serviceGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const sortSelect = document.getElementById('sortSelect');
+    let currentCategory = 'all';
+
+    // Бардык карточкаларды сактоо (фильтр үчүн)
+    let allCards = [];
+
+    // Карточкаларды сактоо
+    function storeAllCards() {
+        allCards = Array.from(document.querySelectorAll('.service-card'));
+    }
+
+    // Фильтр жана сорттоо функциясы (бет жаңырбайт)
+    function filterAndSortServices() {
+        const searchTerm = searchInput.value.toLowerCase();
+
+        // Фильтрлөө
+        let filteredCards = allCards.filter(card => {
+            const name = card.getAttribute('data-name');
+            const category = card.getAttribute('data-category');
+            const matchesSearch = name.includes(searchTerm);
+            const matchesCategory = (currentCategory === 'all') || (category === currentCategory);
+            return matchesSearch && matchesCategory;
+        });
+
+        // Сорттоо
+        const sortValue = sortSelect.value;
+        if (sortValue === 'price_asc') {
+            filteredCards.sort((a, b) => parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price')));
+        } else if (sortValue === 'price_desc') {
+            filteredCards.sort((a, b) => parseFloat(b.getAttribute('data-price')) - parseFloat(a.getAttribute('data-price')));
+        }
+
+        // Көрсөтүү
+        serviceGrid.innerHTML = '';
+        if (filteredCards.length === 0) {
+            serviceGrid.innerHTML = `
+                <div class="no-results">
+                    <h3>Кызмат табылган жок</h3>
+                    <p>Бул категорияда кызматтар жок</p>
+                    <button onclick="resetFilters()" class="btn-clear">Тазалоо</button>
+                </div>
+            `;
+            resultsCount.innerHTML = `0 кызмат`;
+        } else {
+            filteredCards.forEach(card => {
+                // Анимация үчүн стилди кошуу
+                card.style.animation = 'fadeInUp 0.4s ease';
+                serviceGrid.appendChild(card);
+            });
+            resultsCount.innerHTML = `Бардыгы ${filteredCards.length} кызмат`;
+        }
+    }
+
+    // Фильтрлерди тазалоо
+    window.resetFilters = function() {
+        searchInput.value = '';
+        currentCategory = 'all';
+        sortSelect.value = 'default';
+
+        // Категория кнопкаларынын active классын жаңыртуу
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-category') === 'all') {
+                btn.classList.add('active');
+            }
+        });
+
+        filterAndSortServices();
+    }
+
+    // Категория кнопкаларына окуя кошуу (бет жаңырбайт)
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault(); // Беттин жаңырышынын алдын алуу
+
+            // Бардык кнопкалардан active классын алып салуу
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            // Учурдагы кнопкага active классын кошуу
+            this.classList.add('active');
+            // Категорияны жаңыртуу
+            currentCategory = this.getAttribute('data-category');
+            // Фильтрлөө (бет жаңырбайт)
+            filterAndSortServices();
+        });
+    });
+
+    // Окуялар (бет жаңырбайт)
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            filterAndSortServices();
+        });
+    }
+    if (searchBtn) {
+        searchBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            filterAndSortServices();
+        });
+    }
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            filterAndSortServices();
+        });
+    }
+
+    // Бет жүктөлгөндө
+    window.addEventListener('load', function() {
+        storeAllCards();
+        filterAndSortServices();
+    });
+</script>
+{% endblock %}

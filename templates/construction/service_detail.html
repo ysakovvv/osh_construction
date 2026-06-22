@@ -1,0 +1,432 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} - Ош Онлайн{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* ========== АНИМАЦИЯ ========== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeZoom {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ========== КОНТЕЙНЕР ========== */
+    .service-detail {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* ========== АРТКА ЛИНК ========== */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .back-link:hover {
+        transform: translateX(-5px);
+        color: rgba(255,255,255,0.8);
+    }
+
+    /* ========== ДЕТАЛ ХЕДЕР ========== */
+    .detail-header {
+        background: white;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        animation: fadeZoom 0.6s ease;
+    }
+
+    /* ========== СҮРӨТ ========== */
+    .image-container {
+        position: relative;
+        width: 100%;
+        height: 450px;
+        overflow: hidden;
+    }
+
+    .detail-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .image-container:hover .detail-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+        padding: 2rem;
+    }
+
+    .service-category {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 0.4rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* ========== КОНТЕНТ ========== */
+    .detail-content {
+        padding: 2rem;
+    }
+
+    .detail-title {
+        font-size: 2.5rem;
+        color: #1a1a2e;
+        margin-bottom: 0.5rem;
+        font-weight: 800;
+    }
+
+    .detail-price {
+        font-size: 2.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-price small {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #999;
+        -webkit-text-fill-color: #999;
+    }
+
+    .detail-description {
+        color: #666;
+        line-height: 1.7;
+        font-size: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    /* ========== ӨЗГӨЧӨЛҮКТӨР ========== */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .feature-item {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 20px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .feature-item:hover {
+        transform: translateY(-8px);
+        background: white;
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.15);
+    }
+
+    .feature-icon {
+        font-size: 2.2rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .feature-title {
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 0.3rem;
+        font-size: 1rem;
+    }
+
+    .feature-text {
+        color: #888;
+        font-size: 0.8rem;
+    }
+
+    /* ========== КНОПКАЛАР ========== */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-order {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        padding: 1rem 3rem;
+        border-radius: 60px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-order:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-back {
+        background: white;
+        color: #667eea;
+        text-decoration: none;
+        padding: 1rem 2.5rem;
+        border-radius: 60px;
+        font-weight: 700;
+        border: 2px solid #667eea;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-back:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+    }
+
+    /* ========== БААЛОО БӨЛҮМҮ ========== */
+    .rating-section {
+        background: #f8f9fa;
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .rating-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 5px;
+    }
+
+    .rating-star {
+        font-size: 1.2rem;
+        color: #ffd700;
+    }
+
+    .rating-star.empty {
+        color: #ddd;
+    }
+
+    .rating-count {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    /* ========== АДАПТАЦИЯ ========== */
+    @media (max-width: 992px) {
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .image-container {
+            height: 300px;
+        }
+
+        .detail-title {
+            font-size: 1.8rem;
+        }
+
+        .detail-price {
+            font-size: 2rem;
+        }
+
+        .features-grid {
+            gap: 1rem;
+        }
+
+        .feature-item {
+            padding: 1rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-order, .btn-back {
+            justify-content: center;
+        }
+
+        .detail-content {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .image-container {
+            height: 220px;
+        }
+
+        .detail-title {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="service-detail">
+    <!-- АРТКА ЛИНК -->
+    <a href="{% url 'construction:service_list' %}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Кызматтарга кайтуу
+    </a>
+
+    <div class="detail-header">
+        <!-- СҮРӨТ -->
+        <div class="image-container">
+            {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.name }}" class="detail-image">
+            {% else %}
+                <img src="https://images.pexels.com/photos/164558/pexels-photo-164558.jpeg?auto=compress&cs=tinysrgb&w=1200&h=450&fit=crop" alt="Service" class="detail-image">
+            {% endif %}
+            <div class="image-overlay">
+                <span class="service-category">
+                    <i class="fas fa-tag"></i> {{ service.category|default:"Кызмат" }}
+                </span>
+            </div>
+        </div>
+
+        <!-- КОНТЕНТ -->
+        <div class="detail-content">
+            <h1 class="detail-title">{{ service.name }}</h1>
+            <div class="detail-price">
+                {{ service.price }} <small>сом</small>
+            </div>
+
+            <p class="detail-description">{{ service.description }}</p>
+
+            <!-- ӨЗГӨЧӨЛҮКТӨР -->
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Тез кызмат</div>
+                    <div class="feature-text">24/7 режиминде</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-title">Кепилдик</div>
+                    <div class="feature-text">Сапатка кепилдик</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-title">Арзан баа</div>
+                    <div class="feature-text">Эң төмөн баалар</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">👨‍🔧</div>
+                    <div class="feature-title">Профессионалдар</div>
+                    <div class="feature-text">Тажрыйбалуу усталар</div>
+                </div>
+            </div>
+
+            <!-- КНОПКАЛАР -->
+            <div class="action-buttons">
+                <a href="{% url 'construction:create_order' service.id %}" class="btn-order">
+                    <i class="fas fa-shopping-cart"></i> Заказ берүү
+                </a>
+                <a href="{% url 'construction:service_list' %}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Артка кайтуу
+                </a>
+            </div>
+
+            <!-- БААЛОО БӨЛҮМҮ (Кошумча) -->
+            <div class="rating-section">
+                <div class="rating-header">
+                    <div class="rating-stars">
+                        <i class="fas fa-star rating-star"></i>
+                        <i class="fas fa-star rating-star"></i>
+                        <i class="fas fa-star rating-star"></i>
+                        <i class="fas fa-star rating-star"></i>
+                        <i class="fas fa-star rating-star empty"></i>
+                    </div>
+                    <div class="rating-count">
+                        <i class="fas fa-comments"></i> 24 пикир
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 0.9rem;">
+                    <i class="fas fa-check-circle" style="color: #00d25b;"></i>
+                    Бул кызматты 100дөн ашык кардар тандаган
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,444 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Катталуу - Ош Онлайн{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* ========== АНИМАЦИЯ ========== */
+    @keyframes fadeZoom {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ========== КОНТЕЙНЕР ========== */
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+    }
+
+    /* ========== АУТ БОКС ========== */
+    .auth-box {
+        background: white;
+        border-radius: 32px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 520px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        animation: fadeZoom 0.6s ease;
+    }
+
+    /* ========== HEADER ========== */
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .auth-icon i {
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .auth-header h1 {
+        font-size: 1.8rem;
+        color: #1a1a2e;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+    }
+
+    .auth-header p {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    /* ========== ФОРМА ========== */
+    .auth-form .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-form label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.85rem;
+    }
+
+    .auth-form label i {
+        color: #667eea;
+    }
+
+    .auth-form input {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        background: #f8f9fa;
+    }
+
+    .auth-form input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .auth-form input.error {
+        border-color: #ff4757;
+        background: #fff5f5;
+    }
+
+    /* ========== БАРДЫК ЭМОДЗИЛЕРСИЗ ========== */
+    .help-text {
+        font-size: 0.7rem;
+        color: #aaa;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .errorlist {
+        list-style: none;
+        color: #ff4757;
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        padding-left: 0;
+    }
+
+    .errorlist li {
+        margin-bottom: 0.2rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* ========== СЫРСӨЗ ТАЛАПТАРЫ ========== */
+    .password-requirements {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 20px;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .password-requirements small {
+        color: #666;
+        font-weight: 500;
+    }
+
+    .password-requirements ul {
+        list-style: none;
+        margin-top: 0.5rem;
+    }
+
+    .password-requirements li {
+        color: #999;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+    }
+
+    .password-requirements li.valid {
+        color: #00d25b;
+    }
+
+    .password-requirements li.invalid {
+        color: #ff4757;
+    }
+
+    /* ========== КНОПКА ========== */
+    .btn-auth {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 60px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 0.5rem;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    /* ========== КАТА МЕССАЖЫ ========== */
+    .error-message {
+        background: #ff4757;
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.85rem;
+    }
+
+    /* ========== ФУТЕР ========== */
+    .auth-footer {
+        margin-top: 2rem;
+        text-align: center;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f0f0f0;
+    }
+
+    .auth-footer p {
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .auth-footer a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* ========== АДАПТАЦИЯ ========== */
+    @media (max-width: 768px) {
+        .auth-box {
+            padding: 1.8rem;
+        }
+
+        .auth-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .auth-icon {
+            width: 50px;
+            height: 50px;
+        }
+
+        .auth-icon i {
+            font-size: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-box {
+            padding: 1.5rem;
+        }
+
+        .auth-form input {
+            padding: 0.8rem;
+        }
+
+        .btn-auth {
+            padding: 0.8rem;
+        }
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h1>Катталуу</h1>
+            <p>Жаңы аккаунт түзүп, кызматтардан пайдаланыңыз</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i> Форманы туура толтуруңуз
+            </div>
+            {% endif %}
+
+            <!-- Колдонуучу аты -->
+            <div class="form-group">
+                <label for="id_username">
+                    <i class="fas fa-user"></i> Колдонуучу аты
+                </label>
+                <input type="text" name="username" id="id_username" required
+                       placeholder="Колдонуучу атын жазыңыз"
+                       {% if form.username.value %}value="{{ form.username.value }}"{% endif %}>
+                {% if form.username.errors %}
+                <ul class="errorlist">
+                    {% for error in form.username.errors %}
+                    <li><i class="fas fa-times-circle"></i> {{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <div class="help-text">
+                    <i class="fas fa-info-circle"></i> 150 символ же андан аз. тамга, сан жана @/./+/-/_ гана
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="id_email">
+                    <i class="fas fa-envelope"></i> Email (милдеттүү эмес)
+                </label>
+                <input type="email" name="email" id="id_email"
+                       placeholder="Электрондук почтаңыз"
+                       {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
+            </div>
+
+            <!-- Сырсөз -->
+            <div class="form-group">
+                <label for="id_password1">
+                    <i class="fas fa-lock"></i> Сырсөз
+                </label>
+                <input type="password" name="password1" id="id_password1" required
+                       placeholder="Сырсөз жазыңыз">
+                <div class="password-requirements">
+                    <small><i class="fas fa-shield-alt"></i> Сырсөз төмөнкү талаптарга жооп бериши керек:</small>
+                    <ul>
+                        <li id="req-length"><i class="fas fa-circle"></i> 8 символдон кем эмес</li>
+                        <li id="req-number"><i class="fas fa-circle"></i> Сан камтылышы керек</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Сырсөздү кайталоо -->
+            <div class="form-group">
+                <label for="id_password2">
+                    <i class="fas fa-lock"></i> Сырсөздү кайталоо
+                </label>
+                <input type="password" name="password2" id="id_password2" required
+                       placeholder="Сырсөздү кайра жазыңыз">
+                {% if form.password2.errors %}
+                <ul class="errorlist">
+                    {% for error in form.password2.errors %}
+                    <li><i class="fas fa-times-circle"></i> {{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-auth" id="registerBtn">
+                <i class="fas fa-check-circle"></i> Катталуу
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Аккаунтуңуз барбы? <a href="{% url 'login' %}">Кирүү</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Сырсөздүн күчтүүлүгүн текшерүү
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+    const reqLength = document.getElementById('req-length');
+    const reqNumber = document.getElementById('req-number');
+    const registerBtn = document.getElementById('registerBtn');
+
+    function checkPasswordStrength() {
+        const password = password1.value;
+
+        // Узундук текшерүү
+        if (password.length >= 8) {
+            reqLength.className = 'valid';
+            reqLength.innerHTML = '<i class="fas fa-check-circle"></i> 8 символдон кем эмес';
+        } else {
+            reqLength.className = 'invalid';
+            reqLength.innerHTML = '<i class="fas fa-times-circle"></i> 8 символдон кем эмес';
+        }
+
+        // Сан текшерүү
+        const hasNumber = /\d/.test(password);
+        if (hasNumber) {
+            reqNumber.className = 'valid';
+            reqNumber.innerHTML = '<i class="fas fa-check-circle"></i> Сан камтылышы керек';
+        } else {
+            reqNumber.className = 'invalid';
+            reqNumber.innerHTML = '<i class="fas fa-times-circle"></i> Сан камтылышы керек';
+        }
+    }
+
+    // Сырсөздөрдүн дал келишин текшерүү
+    function checkPasswordMatch() {
+        if (password2.value.length > 0) {
+            if (password1.value === password2.value) {
+                password2.style.borderColor = '#00d25b';
+                password2.style.background = '#f0fff4';
+            } else {
+                password2.style.borderColor = '#ff4757';
+                password2.style.background = '#fff5f5';
+            }
+        } else {
+            password2.style.borderColor = '#e0e0e0';
+            password2.style.background = '#f8f9fa';
+        }
+    }
+
+    password1.addEventListener('input', function() {
+        checkPasswordStrength();
+        checkPasswordMatch();
+    });
+
+    password2.addEventListener('input', checkPasswordMatch);
+
+    // Форма жөнөтүлгөндө жүктөө индикатору
+    const authForm = document.querySelector('.auth-form');
+    if (authForm) {
+        authForm.addEventListener('submit', function() {
+            registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Күтө туруңуз...';
+            registerBtn.disabled = true;
+        });
+    }
+</script>
+{% endblock %}
